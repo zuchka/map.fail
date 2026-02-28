@@ -1,0 +1,130 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../../node_modules/.prisma/client"
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  name          String?
+  createdAt     DateTime       @default(now())
+  projects      CrawlProject[]
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model CrawlProject {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  name      String
+  domain    String
+  seedUrls  String[]
+  config    Json       @default("{}")
+  createdAt DateTime   @default(now())
+  runs      CrawlRun[]
+}
+
+model CrawlRun {
+  id         String             @id @default(cuid())
+  projectId  String
+  project    CrawlProject       @relation(fields: [projectId], references: [id])
+  status     RunStatus          @default(PENDING)
+  startedAt  DateTime?
+  finishedAt DateTime?
+  stats      Json               @default("{}")
+  nodes      PageNode[]
+  edges      LinkEdge[]
+  artifacts  WorldMapArtifact[]
+}
+
+enum RunStatus {
+  PENDING
+  RUNNING
+  COMPLETE
+  FAILED
+  CANCELLED
+}
+
+model PageNode {
+  id          String   @id @default(cuid())
+  runId       String
+  run         CrawlRun @relation(fields: [runId], references: [id])
+  url         String
+  statusCode  Int?
+  title       String?
+  depth       Int      @default(0)
+  contentType String?
+  redirectTo  String?
+  responseMs  Int?
+  firstSeen   DateTime @default(now())
+
+  @@unique([runId, url])
+  @@index([runId, statusCode])
+}
+
+model LinkEdge {
+  id         String   @id @default(cuid())
+  runId      String
+  run        CrawlRun @relation(fields: [runId], references: [id])
+  fromUrl    String
+  toUrl      String
+  anchorText String?
+  isExternal Boolean  @default(false)
+
+  @@index([runId])
+  @@index([runId, toUrl])
+}
+
+model WorldMapArtifact {
+  id           String   @id @default(cuid())
+  runId        String
+  run          CrawlRun @relation(fields: [runId], references: [id])
+  layoutSeed   Float
+  theme        String   @default("atlas")
+  renderParams Json     @default("{}")
+  snapshotUrl  String?
+  shareToken   String   @unique @default(cuid())
+  createdAt    DateTime @default(now())
+}

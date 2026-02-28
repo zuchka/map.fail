@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f5ead0;
+  --foreground: #1a1208;
+  --card: #fff8ec;
+  --card-foreground: #1a1208;
+  --primary: #c9a84c;
+  --primary-foreground: #1a1208;
+  --secondary: #e8d9b8;
+  --secondary-foreground: #1a1208;
+  --muted: #e8d9b8;
+  --muted-foreground: #6b7280;
+  --accent: #c9a84c;
+  --accent-foreground: #1a1208;
+  --destructive: #7b1c1c;
+  --destructive-foreground: #fff;
+  --border: #d4c4a0;
+  --input: #d4c4a0;
+  --ring: #c9a84c;
+  --radius: 0.5rem;
+
+  /* Map theme vars */
+  --parchment: #f5ead0;
+  --ink: #1a1208;
+  --gold: #c9a84c;
+  --sinkhole: #7b1c1c;
+  --wormhole: #00b4d8;
+  --storm: #ef4444;
+  --fog: #6b7280;
+}
+
+.dark {
+  --background: #1a1208;
+  --foreground: #f5ead0;
+  --card: #2a1f0f;
+  --card-foreground: #f5ead0;
+  --primary: #c9a84c;
+  --primary-foreground: #1a1208;
+  --secondary: #3a2d1a;
+  --secondary-foreground: #f5ead0;
+  --muted: #3a2d1a;
+  --muted-foreground: #9ca3af;
+  --accent: #c9a84c;
+  --accent-foreground: #1a1208;
+  --destructive: #7b1c1c;
+  --destructive-foreground: #fff;
+  --border: #3a2d1a;
+  --input: #3a2d1a;
+  --ring: #c9a84c;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, sans-serif;
+}
+
+/* Atlas crosshatch pattern overlay */
+.map-bg {
+  background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0 L20 20 M20 0 L0 20' stroke='%231a1208' stroke-width='0.3' opacity='0.08'/%3E%3C/svg%3E");
+}
+
+@keyframes sinkhole-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.4); opacity: 0; }
+}
+
+@keyframes wormhole-dash {
+  to { stroke-dashoffset: -20; }
+}
+
+@keyframes storm-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.sinkhole-pulse {
+  animation: sinkhole-pulse 2s ease-in-out infinite;
+}
+
+.wormhole-dash {
+  animation: wormhole-dash 1s linear infinite;
+}
+
+.storm-glow {
+  animation: storm-glow 1.5s ease-in-out infinite;
+}

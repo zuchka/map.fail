@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mapfail
+      POSTGRES_USER: mapfail
+      POSTGRES_PASSWORD: mapfail
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    environment:
+      DATABASE_URL: postgres://mapfail:mapfail@postgres:5432/mapfail
+      REDIS_URL: redis://redis:6379
+      CRAWLEE_STORAGE_DIR: /tmp/crawlee
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  postgres_data:
